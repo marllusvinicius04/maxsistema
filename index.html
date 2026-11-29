@@ -1,0 +1,39 @@
+<!doctype html>
+<!-- MAX STUDIO | SISTEMA COMPLETO
+1. Publique index.html, style.css e script.js juntos na pasta do GitHub Pages.
+2. Configure e publique o MAX-Apps-Script.txt conforme as instruções nele.
+3. Abra o painel e digite a chave gerada no Apps Script.
+   A URL /exec está em DEFAULT_ENDPOINT. A chave fica fora do GitHub.
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#b31229">
+<title>MAX Studio | Operacional</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section class="login" id="login">
+  <div class="loginart"><div class="brand"><img class="max-logo" alt="MAX Assessoria de Marketing" width="400" height="158"></div><section><h1>Operação criativa.</h1><p>Planejamento, produção e entregas da MAX Assessoria de Marketing e Crescimento.</p></section></div>
+  <div class="loginbody"><form id="loginForm" class="editor">
+    <h2>Entrar no painel</h2>
+    <label>Chave de integração<input name="key" type="password" required autocomplete="current-password" placeholder="MAX-…"></label>
+    <label class="inline"><input name="remember" type="checkbox">Lembrar neste dispositivo</label>
+    <button class="btn primary">Conectar e entrar</button>
+    <button class="btn" type="button" id="demo">Explorar demonstração</button>
+    <p class="formerror" role="alert" id="loginError"></p>
+  </form></div>
+</section>
+<div class="shell" id="app" hidden>
+  <aside class="sidebar" id="sidebar"><div class="brand"><img class="max-logo" alt="MAX Assessoria de Marketing" width="400" height="158"></div><nav id="nav" aria-label="Módulos"></nav><footer id="connection"></footer></aside>
+  <div>
+    <header class="topbar"><div class="actions"><button class="btn mobile" id="menu" aria-controls="sidebar" aria-expanded="false">Menu</button><strong id="crumb"></strong></div><div class="actions"><input type="month" id="month" aria-label="Competência"><select id="company" aria-label="Filtrar empresa"></select><button class="btn quiet" id="exit">Sair</button></div></header>
+    <main id="main"></main>
+  </div>
+</div>
+<dialog id="dialog" aria-labelledby="modalTitle"></dialog>
+<div id="toast" class="toast" role="status" hidden></div>
+<script src="script.js"></script>
+</body>
+</html>
