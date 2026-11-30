@@ -1,8 +1,8 @@
 'use strict';
 const MAX_LOGO = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMTAgNjAiIHJvbGU9ImltZyIgYXJpYS1sYWJlbD0iTUFYIj48cGF0aCBkPSJNMyAyMFY0aDE3TTE5MCA0aDE3djE2TTIwNyA0MHYxNmgtMTdNMjAgNTZIM1Y0MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjQiLz48cGF0aCBkPSJNMzEgNDZWMTVoNmwxNyAxOCAxNy0xOGg2djMxaC03VjI3TDU0IDQ0IDM4IDI3djE5em00OCAwIDE2LTMxaDhsMTYgMzFoLThsLTQtOEg5MWwtNCA4em0xNS0xNWgxMGwtNS0xMHptMjkgMTUgMTQtMTYtMTMtMTVoOWw5IDEwIDktMTBoOWwtMTMgMTUgMTQgMTZoLTlsLTEwLTExLTEwIDExeiIgZmlsbD0iIzAwMCIvPjxjaXJjbGUgY3g9IjE3OSIgY3k9IjIwIiByPSI1IiBmaWxsPSIjZjUyYzM0Ii8+PC9zdmc+';
-const DEFAULT_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzECXIOeXEyiFufg_NOxquIyJDIrKmp-GqF1ng2Knp2T82wDdQjuKhiTsPEd1b69JFa/exec';
+const DEFAULT_ENDPOINT = window.MAX_ENDPOINT;
 const SCHEMA = 1;
-const STORAGE = 'max-studio-connection-v1';
+const STORAGE = 'max-sistema-novo-connection-v1';
 const COLLECTIONS = ['companies','activities','cards','plans','reports','training','documents','ideas'];
 const STATUS = {
   'Tarefa':['A fazer','Em andamento','Concluído'],
@@ -20,7 +20,7 @@ const PHASES = ['Captação, edição e publicação','Otimização e rotina de 
 const METRICS = ['Visualizações','Alcance','Impressões','Novos seguidores','Interações','Curtidas','Comentários','Compartilhamentos','Salvamentos','Visitas ao perfil','Cliques no link','Contatos recebidos','Conversões'];
 const GROUPS = [
   ['Operação',[['home','Visão geral','M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z'],['agenda','Agenda operacional','M3 5h18v16H3zM7 2v6m10-6v6M3 10h18'],['board','Planejamento semanal','M3 4h18v16H3zM9 4v16m6-16v16'],['editorial','Calendário editorial','M4 4h16v16H4zM7 8h10m-10 4h10m-10 4h6']]],
-  ['Clientes',[['companies','Empresas','M4 21V4h11v17m0-11h5v11M2 21h20M7 8h5m-5 4h5m-5 4h5'],['plans','PAM mensal','M5 3h10l4 4v14H5zM8 12h8m-8 4h8'],['reports','Relatórios','M3 3v18h18M7 17v-5m5 5V8m5 9V5']]],
+  ['Clientes',[['aprova','Aprova Aí','M4 4h16v13H8l-4 4V4zm4 6 3 3 5-5'],['companies','Empresas','M4 21V4h11v17m0-11h5v11M2 21h20M7 8h5m-5 4h5m-5 4h5'],['plans','PAM mensal','M5 3h10l4 4v14H5zM8 12h8m-8 4h8'],['reports','Relatórios','M3 3v18h18M7 17v-5m5 5V8m5 9V5']]],
   ['Materiais',[['ideas','Banco de ideias','M8 16c0-3-3-3-3-7a7 7 0 0 1 14 0c0 4-3 4-3 7m-8 2h8m-6 3h4'],['training','Treinamentos','M2 8l10-5 10 5-10 5zM6 10v7l6 3 6-3v-7'],['documents','Documentos','M5 3h14v18H5zM8 8h8m-8 4h8m-8 4h8'],['guide','Guia operacional','M4 4h7v16H4zm9 0h7v16h-7z'],['settings','Dados e integração','M4 7h16M4 12h16M4 17h16M8 5v4m8 1v4m-5 1v4']]]
 ];
 const PAGES = GROUPS.flatMap(group => group[1]);
@@ -91,7 +91,7 @@ function notify(message){
   toastTimer=setTimeout(()=>$('toast').hidden=true,4500);
 }
 function showApp(connection,value,version){
-  session=connection;data=value;revision=version;page='home';selectedCompany='';pending=null;ideaQuery='';ideaFolder='';
+  approvalItems=[];approvalError='';approvalCompany='';approvalWeek=0;session=connection;data=value;revision=version;page='home';selectedCompany='';pending=null;ideaQuery='';ideaFolder='';
   $('login').hidden=true;$('app').hidden=false;
   $('loginForm').elements.key.value='';
   render();
@@ -146,7 +146,7 @@ async function persist(next){
   busyState(true);
   try{
     const result=await api(session,'save',{revision,operation:pending.operation,data:pending.next});
-    revision=result.revision; data=pending.next;pending=null;
+    revision=result.revision; data=result.data || pending.next;pending=null;
     return true;
   }catch(error){
     if(error.code && error.code!=='SERVER' && error.code!=='BUSY') pending=null;
@@ -366,8 +366,85 @@ function render(){
   $('month').value=reference;
   $('company').innerHTML=optionList([['','Todas as empresas'],...companyOptions()],selectedCompany);
   $('connection').textContent=session.demo?'● Demonstração':'● Conectado ao Google';
-  const views={home,agenda,board,editorial,plans,guide,settings};
+  const views={home,agenda,board,editorial,plans,guide,settings,aprova};
   $('main').innerHTML=views[page]?views[page]():resource(page);
+}
+let approvalCompany='',approvalWeek=0,approvalItems=[],approvalLoading=false,approvalError='';
+function aprova(){
+  const company=approvalCompany || selectedCompany || data.companies[0]?.id || '';
+  const rows=sorted(data.activities.filter(row=>row.kind==='Publicação' && row.company===company &&
+    recordMonth(row)===reference && blockIndex(row.date)===approvalWeek));
+  const delivery=row=>approvalItems.find(item=>item.activity===row.id&&item.company===company);
+  const counts=['Pendente','Aprovado','Recusado'].map(status=>chip(status+' · '+rows.filter(row=>delivery(row)?.status===status).length, status==='Aprovado'?'ok':status==='Recusado'?'warn':''));
+  return heading('Aprova Aí','Envie os conteúdos da semana e acompanhe as decisões da empresa.',button('Atualizar decisões','approval-refresh'))+
+    '<section class="panel editor"><div class="fields">'+select('approvalCompany','Empresa', [['','Escolher empresa'],...companyOptions()],company,'id="approvalCompany"')+
+    select('approvalWeek','Semana de conteúdo',blocks(reference).map(([start,end],index)=>[index,'Semana '+(index+1)+' · '+start+' a '+end]),approvalWeek,'id="approvalWeek"')+
+    '</div><div class="chips">'+counts.join('')+'</div>'+
+    (approvalLoading?'<p role="status">Consultando aprovações…</p>':'')+(approvalError?'<p class="formerror">'+escape(approvalError)+'</p>':'')+
+    (rows.length?rows.map(row=>{
+      const sent=delivery(row);
+      return '<article class="entry"><div><h3>'+escape(row.title)+'</h3><p>'+escape(row.format||'Publicação')+' · '+dateLabel(row.date)+'</p>'+
+      (sent?chip(sent.status,sent.status==='Aprovado'?'ok':sent.status==='Recusado'?'warn':''):'<small>Preparar envio</small>')+
+      (sent?.reason?'<p>'+escape(sent.reason)+'</p>':'')+'</div><div class="actions">'+button(sent?'Reenviar conteúdo':'Preparar conteúdo','approval-compose',row.id)+
+      (sent?button('Baixar cliente','approval-invite',company,'primary'):'')+'</div></article>';
+    }).join(''):empty('Nenhuma publicação editorial para essa empresa e semana.'))+'</section>';
+}
+async function refreshApproval(){
+  if(!session || session.demo || approvalLoading)return;
+  const connection=session;
+  approvalLoading=true;approvalError='';if(page==='aprova'&&!$('dialog').open)render();
+  try{const result=await api(connection,'approval:list');if(session===connection)approvalItems=result.items;}
+  catch(error){if(session===connection)approvalError=error.message;}
+  finally{approvalLoading=false;if(session===connection&&page==='aprova'&&!$('dialog').open)render();}
+}
+function openApproval(id){
+  if(session.demo){notify('Conecte a base para enviar conteúdos.');return;}
+  const row=data.activities.find(item=>item.id===id && item.kind==='Publicação');
+  if(!row)return;
+  if(!data.companies.find(company=>company.id===row.company)?.approvalHash){notify('Cadastre a chave do Aprova Aí em Empresas → Editar.');return;}
+  const previous=approvalItems.find(item=>item.activity===id&&item.company===row.company);
+  const dialog=$('dialog');
+  dialog.innerHTML='<div class="sectionhead"><h2 id="modalTitle">'+escape(row.title)+'</h2>'+button('Fechar','close')+'</div>'+
+    '<form class="editor" id="approvalForm" data-id="'+escape(id)+'"><label>Imagens ou vídeo<input type="file" name="media" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,video/mp4,video/webm,video/quicktime" multiple required></label>'+
+    '<small>Até 10 arquivos de 18 MB cada. Para Reels, prefira MP4.</small>'+area('caption','Legenda (opcional)',previous?.caption)+
+    (previous?'<p>Um novo envio substitui a versão anterior e volta para Pendente.</p>':'')+
+    '<p class="formerror" role="status"></p><button type="submit" class="btn primary">Enviar e baixar cliente</button></form>';
+  dialog.showModal();
+}
+function readApprovalFile(file){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve(String(reader.result).split(',')[1]);
+    reader.onerror=()=>reject(new Error('Falha ao ler '+file.name+'.'));
+    reader.readAsDataURL(file);
+  });
+}
+async function sendApproval(form){
+  const row=data.activities.find(item=>item.id===form.dataset.id);
+  const caption=form.elements.caption.value.trim(),files=[...form.elements.media.files];
+  if(!row || !files.length || files.length>10 || files.some(file=>!file.size||file.size>18*1024*1024)||caption.length>6500){
+    showError('Confira os limites de arquivos e legenda antes de enviar.');return;
+  }
+  busyState(true);
+  try{
+    const ids=[];
+    for(const [index,file] of files.entries()){
+      showError('Enviando '+(index+1)+'/'+files.length+' · '+file.name);
+      const {file:uploaded}=await api(session,'approval:stage',{name:file.name,type:file.type,base64:await readApprovalFile(file)});
+      ids.push(uploaded.id);
+    }
+    const {item}=await api(session,'approval:send',{activity:row.id,caption,files:ids});
+    approvalItems=[...approvalItems.filter(entry=>entry.activity!==item.activity || entry.company!==item.company),item];
+    $('dialog').close();render();downloadApprovalInvite(item.company);notify('Conteúdo disponível no painel da empresa.');
+  }catch(error){showError(error.message);}
+  finally{busyState(false);}
+}
+function downloadApprovalInvite(company){
+  const url=new URL('./aprova.html',location.href).href;
+  const name=companyName(company);
+  const html='<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aprova Aí · MAX</title>'+
+    '<main style="max-width:520px;margin:10vh auto;padding:24px;font:17px system-ui"><img src="'+MAX_LOGO+'" alt="MAX" width="144"><h1>Aprova Aí</h1><p>'+escape(name)+', seu conteúdo está pronto para revisão.</p><p>Use a chave que a equipe MAX enviou para visualizar e responder.</p><a style="display:inline-block;padding:12px 18px;background:#f52c34;color:#000;border-radius:8px" href="'+escape(url)+'">Abrir painel de aprovação</a></main></html>';
+  download('Aprova-Ai-'+name.replace(/[^\p{L}\p{N}-]+/gu,'-')+'.html',html,'text/html;charset=utf-8');
 }
 function postingTimeFields(value){
   const groups=POSTING_WINDOWS.map(([label,times])=>
@@ -415,6 +492,10 @@ function openEditor(name,row={}){
   else if(name==='cards') content=companyField(row)+field('date','Prazo',row.date||dateFrom(reference,blocks(reference)[week][0]),'date','required')+
     select('status','Coluna',LANES,row.status)+area('notes','Descrição',row.notes)+area('items','Checklist · um item por linha',(row.checklist||[]).map(item=>item.text).join('\n'));
   else content=moduleFields(name,row);
+  if(name==='companies'){
+    content+=field('newApprovalKey','Chave do Aprova Aí','','password','autocomplete="new-password"')+
+      '<p class="muted wide">'+(row.approvalHash?'Chave cadastrada. Deixe em branco para mantê-la.':'Defina uma chave e repasse à empresa separadamente.')+'</p>';
+  }
   const titleField=name==='plans'?'':field(name==='companies'?'name':'title',name==='companies'?'Nome da empresa':'Título',row.name||row.title,'text','required maxlength="180"');
   $('dialog').innerHTML='<div class="sectionhead"><h2 id="modalTitle">'+title+'</h2>'+button('Fechar','close')+'</div><form class="editor" id="editor"><div class="fields">'+titleField+content+'</div><p class="formerror" role="alert"></p><div class="actions"><button class="btn primary">Salvar</button>'+(row.id?button('Excluir','delete','','danger'):'')+'</div></form>';
   if(!$('dialog').open) $('dialog').showModal();
@@ -423,7 +504,7 @@ async function saveEditor(form){
   const {name,id,previous}=editing;
   const fields=new FormData(form);
   const row={...Object.fromEntries(fields),id:id||uid()};
-  for(const key of Object.keys(row)) if(typeof row[key]==='string') row[key]=row[key].trim();
+  for(const key of Object.keys(row)) if(typeof row[key]==='string' && key!=='newApprovalKey') row[key]=row[key].trim();
   if(name!=='plans'&&!(row.title||row.name)){showError('Preencha o nome ou título.');return;}
   if((name==='activities'||name==='cards')&&!validDate(row.date)){showError('Informe uma data válida.');return;}
   if((name==='plans'||name==='reports')&&!validMonth(row.month)){showError('Informe uma competência válida.');return;}
@@ -645,7 +726,10 @@ document.addEventListener('click',async event=>{
   const control=event.target.closest('button[data-action]');
   if(!control||busy) return;
   const {action,value}=control.dataset;
-  if(action==='page') setPage(value);
+  if(action==='page'){setPage(value);if(value==='aprova')void refreshApproval();}
+  if(action==='approval-refresh')await refreshApproval();
+  if(action==='approval-compose')openApproval(value);
+  if(action==='approval-invite')downloadApprovalInvite(value);
   if(action==='week'){week=Number(value);render();}
   if(action==='day'){selectedDay=value;setPage('agenda');}
   if(action==='close') $('dialog').close();
@@ -686,6 +770,8 @@ document.addEventListener('click',async event=>{
 document.addEventListener('change',event=>{
   const control=event.target;
   if(busy) return;
+  if(control.id==='approvalCompany'){approvalCompany=control.value;render();}
+  if(control.id==='approvalWeek'){approvalWeek=Number(control.value);render();}
   if(control.id==='scheduleMonth')changeReference(control.value);
   if(control.id==='ideaQuery'||control.id==='ideaFolder'){
     if(control.id==='ideaQuery') ideaQuery=control.value;
@@ -731,6 +817,7 @@ document.addEventListener('drop',event=>{
   if(lane){event.preventDefault();lane.classList.remove('over');if(!busy) moveCard(event.dataTransfer.getData('text/plain'),lane.dataset.lane);}
 });
 document.addEventListener('submit',event=>{
+  if(event.target.id==='approvalForm'){event.preventDefault();if(!busy)void sendApproval(event.target);}
   if(event.target.id==='editor'){event.preventDefault();if(!busy) saveEditor(event.target);}
 });
 $('dialog').addEventListener('cancel',event=>{if(busy) event.preventDefault();});

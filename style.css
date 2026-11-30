@@ -69,3 +69,10 @@ input[type=checkbox],progress{accent-color:#f52c34}
 .posting-list .posting-card.posted{background:#eef7ef;color:#17572e;border-color:#d9eadc}
 .posted .posting-status{background:#d6edda}.posting-list .posting-card.late{box-shadow:inset 4px 0 #ffd080}
 .publication-report{margin-bottom:16px}
+
+.approval-page .topbar img{height:36px;width:126px;object-fit:contain}.approval-page .topbar strong{margin-right:auto}
+.approval-shell{max-width:1170px}.approval-login{max-width:480px;margin:8vh auto;padding:clamp(18px,4vw,34px)}
+.approval-login p{margin:10px 0 18px}.approval-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:16px}
+.approval-caption{white-space:pre-wrap;overflow-wrap:anywhere}
+.approval-file{display:grid;gap:8px;padding:11px;border:1px solid var(--border);border-radius:9px;overflow-wrap:anywhere}
+.approval-file img,.approval-file video{width:100%;max-height:480px;object-fit:contain;background:#f5f5f5}
