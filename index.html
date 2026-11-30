@@ -9,13 +9,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#b31229">
-<title>MAX Studio | Operacional</title>
+<meta name="theme-color" content="#ffffff">
+<title>MAX Sistema</title>
+<meta name="application-name" content="MAX Sistema">
+<meta name="apple-mobile-web-app-title" content="MAX Sistema">
+<link rel="icon" type="image/svg+xml" href="./max-icone.svg">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <section class="login" id="login">
-  <div class="loginart"><div class="brand"><img class="max-logo" alt="MAX Assessoria de Marketing" width="400" height="158"></div><section><h1>Operação criativa.</h1><p>Planejamento, produção e entregas da MAX Assessoria de Marketing e Crescimento.</p></section></div>
+  <div class="loginart"><div class="brand"><img class="max-logo" src="./max-logo.svg" alt="MAX Assessoria de Marketing" width="210" height="60"></div><section><h1>Operação criativa.</h1><p>Planejamento, produção e entregas da MAX Assessoria de Marketing e Crescimento.</p></section></div>
   <div class="loginbody"><form id="loginForm" class="editor">
     <h2>Entrar no painel</h2>
     <label>Chave de integração<input name="key" type="password" required autocomplete="current-password" placeholder="MAX-…"></label>
@@ -26,7 +31,7 @@
   </form></div>
 </section>
 <div class="shell" id="app" hidden>
-  <aside class="sidebar" id="sidebar"><div class="brand"><img class="max-logo" alt="MAX Assessoria de Marketing" width="400" height="158"></div><nav id="nav" aria-label="Módulos"></nav><footer id="connection"></footer></aside>
+  <aside class="sidebar" id="sidebar"><div class="brand"><img class="max-logo" src="./max-logo.svg" alt="MAX Assessoria de Marketing" width="210" height="60"></div><nav id="nav" aria-label="Módulos"></nav><footer id="connection"></footer></aside>
   <div>
     <header class="topbar"><div class="actions"><button class="btn mobile" id="menu" aria-controls="sidebar" aria-expanded="false">Menu</button><strong id="crumb"></strong></div><div class="actions"><input type="month" id="month" aria-label="Competência"><select id="company" aria-label="Filtrar empresa"></select><button class="btn quiet" id="exit">Sair</button></div></header>
     <main id="main"></main>
