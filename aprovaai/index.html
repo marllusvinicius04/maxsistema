@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff"><title>Aprova Aí · MAX</title>
+
+<link rel="icon" href="./max-icone.svg"><link rel="stylesheet" href="./style.css">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Aprova Aí">
+<script src="./script.js" defer></script>
+</head>
+<body class="approval-page">
+<header class="topbar"><img src="./max-logo.svg" alt="MAX" width="126" height="36"><strong>Aprova Aí</strong><button id="approvalExit" class="btn" hidden>Sair</button></header>
+<main class="approval-shell">
+  <section id="approvalLogin" class="panel approval-login">
+    <h1>Aprova Aí</h1><p>Veja os conteúdos da sua empresa e envie sua decisão à equipe MAX.</p>
+    <form id="clientLogin" class="editor">
+      <label>Chave da empresa<input id="clientKey" type="password" required autocomplete="current-password"></label>
+      <button class="btn primary">Ver meus conteúdos</button>
+      <p id="clientError" role="status" class="formerror"></p>
+    </form>
+  </section>
+  <section id="approvalWorkspace" hidden>
+    <div class="pagehead"><div><h1 id="clientName"></h1><p>Conteúdos para revisão</p></div><button id="clientRefresh" class="btn">Atualizar</button></div>
+    <p id="clientStatus" role="status"></p>
+    <div id="clientItems" class="approval-grid"></div>
+  </section>
+</main>
+<dialog id="decisionDialog">
+  <form id="decisionForm" class="editor">
+    <h2 id="decisionTitle"></h2>
+    <p id="decisionNotice"></p>
+    <label id="reasonField">O que precisa mudar? (opcional)<textarea id="decisionReason" maxlength="1000"></textarea></label>
+    <p id="decisionStatus" class="formerror" role="status"></p>
+    <div class="actions"><button type="button" id="decisionCancel" class="btn">Voltar</button><button id="decisionSubmit" class="btn primary">Confirmar</button></div>
+  </form>
+</dialog>
+
+</body>
+</html>
